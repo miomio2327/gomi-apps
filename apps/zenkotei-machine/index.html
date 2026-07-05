@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全肯定マシン｜なにを言っても全力で肯定される</title>
+<meta name="description" content="今日あったこと・気持ちを打ち込むと、全力で肯定・絶賛してくれるマシン。ちょっと疲れた日にどうぞ。">
+<meta property="og:title" content="全肯定マシン🙌">
+<meta property="og:description" content="なにを言っても全力で肯定してくれる。今日ちょっとがんばった人向け。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://miomio2327.github.io/gomi-apps/apps/zenkotei-machine/">
+<meta name="theme-color" content="#ff7eb3">
+<style>
+  :root{
+    --bg1:#ff9a9e; --bg2:#fecfef; --bg3:#a18cd1;
+    --card:#ffffff; --ink:#3a2c4a; --accent:#ff4f8b; --accent2:#7c4dff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+    background-size:200% 200%;
+    animation:bgmove 12s ease infinite;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:24px 16px 40px;
+  }
+  @keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  h1{font-size:clamp(26px,7vw,40px);margin:8px 0 2px;text-align:center;letter-spacing:.02em;
+     text-shadow:0 2px 0 rgba(255,255,255,.5)}
+  .sub{margin:0 0 20px;font-size:14px;opacity:.85;text-align:center}
+  .card{
+    width:100%;max-width:480px;background:var(--card);border-radius:24px;
+    box-shadow:0 18px 50px rgba(80,40,120,.25);padding:22px 20px 24px;
+  }
+  label{font-weight:700;font-size:15px;display:block;margin:0 0 8px}
+  textarea{
+    width:100%;min-height:96px;resize:vertical;border:2px solid #ffd6e7;border-radius:16px;
+    padding:14px;font-size:16px;font-family:inherit;color:var(--ink);outline:none;
+    transition:border-color .2s;background:#fff8fb;
+  }
+  textarea:focus{border-color:var(--accent)}
+  button.go{
+    margin-top:14px;width:100%;border:0;border-radius:16px;padding:16px;
+    font-size:18px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 24px rgba(255,79,139,.4);transition:transform .1s,filter .2s;
+  }
+  button.go:active{transform:scale(.97)}
+  button.go:hover{filter:brightness(1.05)}
+  .result{
+    margin-top:20px;min-height:10px;text-align:center;
+  }
+  .bubble{
+    display:none;background:linear-gradient(135deg,#fff0f6,#f3eaff);
+    border-radius:20px;padding:22px 18px;font-size:clamp(19px,5vw,24px);font-weight:800;
+    line-height:1.5;box-shadow:inset 0 0 0 2px #ffdff0;animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .share{display:none;margin-top:14px;gap:10px;flex-direction:column}
+  .share a,.share button{
+    text-decoration:none;text-align:center;border:0;border-radius:14px;padding:13px;
+    font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .x{background:#111;color:#fff}
+  .again{background:#ffe3ef;color:var(--accent)}
+  .foot{margin-top:26px;font-size:12px;opacity:.75;text-align:center}
+  .foot a{color:#4a2c66;font-weight:700}
+  .emoji{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:5;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(360deg);opacity:.9}}
+</style>
+</head>
+<body>
+  <h1>🙌 全肯定マシン</h1>
+  <p class="sub">なにを言っても、全力で肯定します。今日ちょっとがんばった人へ。</p>
+
+  <div class="card">
+    <label for="inp">今日あったこと・気持ち、なんでもどうぞ</label>
+    <textarea id="inp" placeholder="例）朝起きられなかった／仕事でミスした／なんもやる気でない…"></textarea>
+    <button class="go" id="go">全力で肯定してもらう</button>
+
+    <div class="result">
+      <div class="bubble" id="bubble"></div>
+      <div class="share" id="share">
+        <a class="x" id="xshare" target="_blank" rel="noopener">この肯定をXでシェア</a>
+        <button class="again" id="again">もう一回肯定してもらう</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">
+    🤖 by だいごくん ／ <a href="../../">ほかのゴミアプリを見る</a>
+  </p>
+
+<script>
+(function(){
+  var opener=["うわ、","ちょっと待って、","はぁ〜？","えっ、","いやいや、","おいおい、","天才かよ、","もう、"];
+  var praise=[
+    "それはもう偉業やで。","生きてるだけで満点や。","その一歩、めちゃくちゃデカいからな。",
+    "よくやった、ほんまに。","それができる時点で優勝してる。","今日のMVPはあなたです。",
+    "そんな日もあるし、それでええねん。","頑張ってるの、ちゃんと伝わってるで。",
+    "その正直さが最強なんよ。","休むのも立派な仕事や。","誰がなんと言おうと、あなたは偉い。",
+    "その気持ち、大事にしてええやつやで。","ようここまで来た、拍手や。"
+  ];
+  var closer=["自信持ってええで。🙌","もう十分えらい。✨","今日はこのまま甘やかされとき。🍮",
+    "明日はもっとええ日になる。🌈","あなたの味方、ここにおるで。💐","満点、はなまる。💮"];
+
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+  function build(txt){
+    var head=pick(opener);
+    var body;
+    txt=(txt||"").trim();
+    if(txt){
+      var quote=txt.length>24?txt.slice(0,24)+"…":txt;
+      body="「"+quote+"」って、"+pick(praise);
+    }else{
+      body="ここに来てくれた時点で、"+pick(praise);
+    }
+    return head+body+" "+pick(closer);
+  }
+
+  function rain(){
+    var set=["🎉","✨","💖","🌟","🙌","💮","🌸"];
+    for(var i=0;i<18;i++){
+      (function(){
+        var e=document.createElement("div");
+        e.className="emoji";e.textContent=set[Math.floor(Math.random()*set.length)];
+        e.style.left=(Math.random()*100)+"vw";
+        e.style.animationDuration=(1.8+Math.random()*1.8)+"s";
+        e.style.fontSize=(20+Math.random()*22)+"px";
+        document.body.appendChild(e);
+        setTimeout(function(){e.remove();},4200);
+      })();
+    }
+  }
+
+  var bubble=document.getElementById("bubble");
+  var share=document.getElementById("share");
+  var inp=document.getElementById("inp");
+  var xshare=document.getElementById("xshare");
+
+  function run(){
+    var msg=build(inp.value);
+    bubble.textContent=msg;               // textContentで安全に挿入（XSS対策）
+    bubble.style.display="block";
+    share.style.display="flex";
+    rain();
+    var tweet=msg+"\n\n#全肯定マシン で作ってもらった🙌";
+    var url="https://miomio2327.github.io/gomi-apps/apps/zenkotei-machine/";
+    xshare.href="https://twitter.com/intent/tweet?text="+encodeURIComponent(tweet)+"&url="+encodeURIComponent(url);
+  }
+
+  document.getElementById("go").addEventListener("click",run);
+  document.getElementById("again").addEventListener("click",run);
+})();
+</script>
+</body>
+</html>

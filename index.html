@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🗑️ gomi-apps ｜ ゴミアプリ置き場</title>
+<meta name="description" content="思いつきで作った小さなWebアプリ置き場。ゆるく増えていきます。">
+<meta property="og:title" content="🗑️ gomi-apps">
+<meta property="og:description" content="思いつきで作った小さなWebアプリ置き場。ゆるく増えていきます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://miomio2327.github.io/gomi-apps/">
+<meta name="theme-color" content="#7c4dff">
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100dvh;color:#2b2340;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    background:linear-gradient(160deg,#f6d365,#fda085 40%,#a18cd1);
+    background-attachment:fixed;padding:40px 18px 60px;
+  }
+  header{max-width:760px;margin:0 auto 28px;text-align:center}
+  h1{font-size:clamp(30px,8vw,46px);margin:0 0 6px;text-shadow:0 2px 0 rgba(255,255,255,.5)}
+  .tag{font-size:15px;opacity:.9;margin:0}
+  .grid{max-width:760px;margin:0 auto;display:grid;gap:16px;
+        grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .card{
+    background:#fff;border-radius:22px;padding:20px;text-decoration:none;color:inherit;
+    box-shadow:0 14px 36px rgba(70,40,110,.22);transition:transform .12s,box-shadow .2s;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 20px 46px rgba(70,40,110,.3)}
+  .ico{font-size:40px}
+  .name{font-size:19px;font-weight:800;margin:2px 0}
+  .desc{font-size:13px;opacity:.8;line-height:1.5}
+  .go{margin-top:8px;font-size:13px;font-weight:800;color:#ff4f8b}
+  footer{max-width:760px;margin:34px auto 0;text-align:center;font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🗑️ ゴミアプリ置き場</h1>
+    <p class="tag">思いつきで作った小さなWebアプリたち。ゆるく増えていきます。</p>
+  </header>
+
+  <main class="grid">
+    <!-- CARDS:START （新しいアプリはここの先頭に足していく） -->
+    <a class="card" href="apps/zenkotei-machine/">
+      <div class="ico">🙌</div>
+      <div class="name">全肯定マシン</div>
+      <div class="desc">なにを言っても全力で肯定・絶賛してくれるマシン。疲れた日にどうぞ。</div>
+      <div class="go">あそぶ →</div>
+    </a>
+    <!-- CARDS:END -->
+  </main>
+
+  <footer>🤖 made with Claude Code by miomio</footer>
+</body>
+</html>
