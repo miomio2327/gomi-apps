@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SNS画像メーカー｜テキストだけで映えるサムネが作れる</title>
+<meta name="description" content="タイトルを打つだけで、X・Instagram用のオシャレな画像がその場で完成。ダウンロードしてすぐ投稿。画像はどこにも送られず、全部ブラウザ内で完結。">
+<meta property="og:title" content="SNS画像メーカー🎨">
+<meta property="og:description" content="テキストを打つだけで映えるサムネが完成。DLしてすぐ投稿。全部ブラウザ内で完結で安心。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://miomio2327.github.io/gomi-apps/apps/sns-image-maker/">
+<meta name="theme-color" content="#6366f1">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--ink:#1f2233;--muted:#6b7090;--line:#e6e7f0;--accent:#6366f1;--accent2:#ec4899}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    color:var(--ink);background:#f4f5fb;min-height:100dvh;padding:22px 16px 60px;
+  }
+  header{max-width:1000px;margin:0 auto 18px;text-align:center}
+  h1{font-size:clamp(22px,5vw,30px);margin:0 0 4px}
+  .sub{margin:0;font-size:13px;color:var(--muted)}
+  .wrap{max-width:1000px;margin:0 auto;display:grid;gap:18px;grid-template-columns:1fr;}
+  @media(min-width:860px){.wrap{grid-template-columns:380px 1fr;align-items:start}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+  label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  textarea,input[type=text]{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;font-size:15px;
+    font-family:inherit;color:var(--ink);outline:none;resize:vertical;transition:border-color .15s;
+  }
+  textarea{min-height:76px}
+  textarea:focus,input:focus{border-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;
+    font-weight:700;cursor:pointer;transition:all .15s;color:var(--muted)}
+  .chip.active{border-color:var(--accent);background:var(--accent);color:#fff}
+  .swatch{width:26px;height:26px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+  .swatch.active{box-shadow:0 0 0 2.5px var(--accent)}
+  .dl{margin-top:6px;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;
+    color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 22px rgba(99,102,241,.32);transition:transform .1s,filter .15s}
+  .dl:active{transform:scale(.98)}
+  .dl:hover{filter:brightness(1.05)}
+  .preview{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;
+    display:flex;flex-direction:column;align-items:center;gap:12px}
+  .stage{width:100%;display:flex;justify-content:center;align-items:center;background:
+    repeating-conic-gradient(#f0f1f7 0% 25%,#fff 0% 50%) 50%/20px 20px;border-radius:12px;padding:12px;overflow:auto}
+  canvas{max-width:100%;max-height:62vh;height:auto;border-radius:8px;box-shadow:0 8px 26px rgba(30,20,60,.18)}
+  .note{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}
+  .foot{max-width:1000px;margin:28px auto 0;text-align:center;font-size:12px;color:var(--muted)}
+  .foot a{color:var(--accent);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎨 SNS画像メーカー</h1>
+    <p class="sub">テキストを打つだけで、映えるサムネがその場で完成。画像は端末内だけで生成 → どこにも送られません。</p>
+  </header>
+
+  <div class="wrap">
+    <!-- 操作パネル -->
+    <div class="panel">
+      <div class="field">
+        <label for="title">メインテキスト</label>
+        <textarea id="title" placeholder="例）AIで人生変わった話">AIで、仕事が
+半分になった話</textarea>
+      </div>
+      <div class="field">
+        <label for="handle">サブ / アカウント名（任意）</label>
+        <input type="text" id="handle" placeholder="@your_name" value="@miomio2327">
+      </div>
+      <div class="field">
+        <label>テーマ</label>
+        <div class="chips" id="themes"></div>
+      </div>
+      <div class="field">
+        <label>サイズ</label>
+        <div class="chips" id="sizes"></div>
+      </div>
+      <button class="dl" id="download">この画像をダウンロード ⬇︎</button>
+      <p class="note" style="margin-top:12px">保存した画像を、そのままX・Instagramに投稿できます。</p>
+    </div>
+
+    <!-- プレビュー -->
+    <div class="preview">
+      <div class="stage"><canvas id="cv" width="1200" height="630"></canvas></div>
+      <p class="note">↑ リアルタイムでプレビュー。テーマ・サイズを変えると即反映されます。</p>
+    </div>
+  </div>
+
+  <p class="foot">🤖 by だいごくん ／ <a href="../../">ほかのゴミアプリを見る</a></p>
+
+<script>
+(function(){
+  var themes=[
+    {name:"サンセット",stops:[[0,"#ff9966"],[1,"#ff5e94"]],fg:"#ffffff",sub:"rgba(255,255,255,.85)",bar:"#ffffff"},
+    {name:"オーシャン",stops:[[0,"#2193b0"],[1,"#6dd5ed"]],fg:"#ffffff",sub:"rgba(255,255,255,.85)",bar:"#ffffff"},
+    {name:"ミッドナイト",stops:[[0,"#0f2027"],[1,"#2c5364"]],fg:"#ffffff",sub:"rgba(255,255,255,.7)",bar:"#00d2ff"},
+    {name:"クリーム",stops:[[0,"#fdfcfb"],[1,"#f5e9df"]],fg:"#3a2c26",sub:"#a08a7a",bar:"#e0a060"},
+    {name:"パープル",stops:[[0,"#8e2de2"],[1,"#4a00e0"]],fg:"#ffffff",sub:"rgba(255,255,255,.8)",bar:"#ffd36e"},
+    {name:"モノクロ",stops:[[0,"#232526"],[1,"#414345"]],fg:"#ffffff",sub:"rgba(255,255,255,.65)",bar:"#ffffff"}
+  ];
+  var sizes=[
+    {name:"X / 横長",w:1200,h:630},
+    {name:"正方形",w:1080,h:1080},
+    {name:"ストーリー",w:1080,h:1920}
+  ];
+
+  var state={theme:0,size:0};
+  var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+  var titleEl=document.getElementById("title"), handleEl=document.getElementById("handle");
+
+  function wrapJP(text,maxW){
+    var lines=[];
+    text.split("\n").forEach(function(para){
+      var line="";
+      for(var i=0;i<para.length;i++){
+        var t=line+para[i];
+        if(ctx.measureText(t).width>maxW && line){lines.push(line);line=para[i];}
+        else{line=t;}
+      }
+      lines.push(line);
+    });
+    return lines;
+  }
+
+  function render(){
+    var s=sizes[state.size], th=themes[state.theme];
+    cv.width=s.w; cv.height=s.h;
+    // 背景グラデ
+    var g=ctx.createLinearGradient(0,0,s.w,s.h);
+    th.stops.forEach(function(st){g.addColorStop(st[0],st[1]);});
+    ctx.fillStyle=g; ctx.fillRect(0,0,s.w,s.h);
+
+    var pad=s.w*0.09;
+    var maxW=s.w-pad*2;
+
+    // アクセントバー（左上）
+    ctx.fillStyle=th.bar;
+    ctx.fillRect(pad, pad, s.w*0.11, s.w*0.014);
+
+    // タイトル
+    var title=(titleEl.value||"ここにタイトル").trim();
+    var fs=Math.round(s.w*0.082);
+    ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+    ctx.font="900 "+fs+'px "Hiragino Sans","Yu Gothic",sans-serif';
+    var lines=wrapJP(title,maxW);
+    // 行数多すぎたらフォント縮小
+    while(lines.length*fs*1.32 > s.h-pad*2.6 && fs>24){
+      fs-=4; ctx.font="900 "+fs+'px "Hiragino Sans","Yu Gothic",sans-serif';
+      lines=wrapJP(title,maxW);
+    }
+    var lh=fs*1.32;
+    var blockH=lines.length*lh;
+    var startY=(s.h-blockH)/2 + fs*0.85;
+    ctx.fillStyle=th.fg;
+    lines.forEach(function(ln,i){ ctx.fillText(ln, pad, startY+i*lh); });
+
+    // ハンドル（下）
+    var handle=(handleEl.value||"").trim();
+    if(handle){
+      var hs=Math.round(s.w*0.032);
+      ctx.font="700 "+hs+'px "Hiragino Sans","Yu Gothic",sans-serif';
+      ctx.fillStyle=th.sub;
+      ctx.fillText(handle, pad, s.h-pad*0.75);
+    }
+  }
+
+  // チップ生成
+  var tc=document.getElementById("themes");
+  themes.forEach(function(th,i){
+    var b=document.createElement("button");
+    b.className="chip"+(i===0?" active":""); b.textContent=th.name;
+    b.onclick=function(){state.theme=i;[].forEach.call(tc.children,function(c){c.classList.remove("active");});b.classList.add("active");render();};
+    tc.appendChild(b);
+  });
+  var sc=document.getElementById("sizes");
+  sizes.forEach(function(sz,i){
+    var b=document.createElement("button");
+    b.className="chip"+(i===0?" active":""); b.textContent=sz.name;
+    b.onclick=function(){state.size=i;[].forEach.call(sc.children,function(c){c.classList.remove("active");});b.classList.add("active");render();};
+    sc.appendChild(b);
+  });
+
+  titleEl.addEventListener("input",render);
+  handleEl.addEventListener("input",render);
+
+  document.getElementById("download").addEventListener("click",function(){
+    cv.toBlob(function(blob){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="sns-image-"+sizes[state.size].name+".png";
+      a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    },"image/png");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
